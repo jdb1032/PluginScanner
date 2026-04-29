@@ -1,0 +1,298 @@
+#include "Scanner.h"
+#include "PluginExtractor.h"
+
+#include <algorithm>
+#include <stdexcept>
+
+#if JUCE_WINDOWS
+#include <windows.h>
+#endif
+
+//==============================================================================
+static bool tryFindAllTypes(juce::AudioPluginFormat& format,
+    const juce::String& filePath,
+    juce::OwnedArray<juce::PluginDescription>& out) noexcept
+{
+#if JUCE_WINDOWS
+    __try
+    {
+        format.findAllTypesForFile(out, filePath);
+        return true;
+    }
+    __except (EXCEPTION_EXECUTE_HANDLER)
+    {
+        return false;
+    }
+#else
+    try
+    {
+        format.findAllTypesForFile(out, filePath);
+        return true;
+    }
+    catch (...)
+    {
+        return false;
+    }
+#endif
+}
+
+//==============================================================================
+Scanner::Scanner()
+{
+    registerFormats();
+}
+
+//==============================================================================
+void Scanner::registerFormats()
+{
+#if JUCE_PLUGINHOST_VST && JUCE_WINDOWS
+    formatManager_.addFormat(new juce::VSTPluginFormat());
+    juce::Logger::writeToLog("[Scanner] Registered format: VST2");
+#endif
+
+#if JUCE_PLUGINHOST_VST3
+    formatManager_.addFormat(new juce::VST3PluginFormat());
+    juce::Logger::writeToLog("[Scanner] Registered format: VST3");
+#endif
+
+#if JUCE_PLUGINHOST_AAX
+    formatManager_.addFormat(new juce::AAXPluginFormat());
+    juce::Logger::writeToLog("[Scanner] Registered format: AAX (full)");
+#endif
+
+    if (formatManager_.getNumFormats() == 0)
+        juce::Logger::writeToLog("[Scanner] WARNING: No plugin formats registered.");
+}
+
+//==============================================================================
+std::vector<PluginInfo> Scanner::scanDirectories(
+    const juce::StringArray& directories,
+    const ScanOptions& opts,
+    std::function<void(const juce::String&)> progressCb,
+    std::function<void(const PluginInfo&)> pluginFoundCb)
+{
+    lastFileCount_ = 0;
+    lastPluginCount_ = 0;
+    lastErrorCount_ = 0;
+
+    juce::FileSearchPath searchPath;
+
+    for (const auto& dir : directories)
+    {
+        const juce::File f(dir);
+        if (!f.isDirectory())
+        {
+            juce::Logger::writeToLog("[Scanner] Skipping non-directory: " + dir);
+            continue;
+        }
+        searchPath.add(f);
+        juce::Logger::writeToLog("[Scanner] Adding search path: " + f.getFullPathName());
+    }
+
+    if (searchPath.getNumPaths() == 0)
+    {
+        juce::Logger::writeToLog("[Scanner] No valid directories provided.");
+        return {};
+    }
+
+    std::vector<PluginInfo> results;
+
+    for (int i = 0; i < formatManager_.getNumFormats(); ++i)
+    {
+        auto* fmt = formatManager_.getFormat(i);
+        if (fmt == nullptr)
+            continue;
+
+        juce::Logger::writeToLog("[Scanner] Scanning format: " + fmt->getName());
+        scanFormat(*fmt, searchPath, opts, progressCb, pluginFoundCb, results);
+    }
+
+#if !JUCE_PLUGINHOST_AAX
+    juce::Logger::writeToLog("[Scanner] Running AAX fallback (metadata-only)");
+
+    for (int pi = 0; pi < searchPath.getNumPaths(); ++pi)
+    {
+        auto aaxFiles = searchPath[pi].findChildFiles(
+            juce::File::findDirectories,
+            opts.recursive,
+            "*.aaxplugin");
+
+        for (const auto& f : aaxFiles)
+        {
+            ++lastFileCount_;
+
+            if (opts.skipAlreadyScanned
+                && scannedPaths_.count(f.getFullPathName().toStdString()) > 0)
+                continue;
+
+            scannedPaths_.insert(f.getFullPathName().toStdString());
+
+            if (progressCb)
+                progressCb(f.getFullPathName());
+
+            handleAaxFallback(f, pluginFoundCb, results);
+
+            if (opts.maxResults > 0 && results.size() >= opts.maxResults)
+                break;
+        }
+    }
+#endif
+
+    deduplicate(results);
+    sortPlugins(results);
+
+    lastPluginCount_ = static_cast<int>(results.size());
+
+    juce::Logger::writeToLog("[Scanner] Scan complete. "
+        "Files: " + juce::String(lastFileCount_) + "  "
+        "Plugins: " + juce::String(lastPluginCount_) + "  "
+        "Errors: " + juce::String(lastErrorCount_));
+
+    return results;
+}
+
+//==============================================================================
+void Scanner::scanFormat(juce::AudioPluginFormat& format,
+    const juce::FileSearchPath& searchPath,
+    const ScanOptions& opts,
+    std::function<void(const juce::String&)>& progressCb,
+    std::function<void(const PluginInfo&)>& pluginFoundCb,
+    std::vector<PluginInfo>& out)
+{
+    const juce::StringArray candidates =
+        format.searchPathsForPlugins(searchPath, opts.recursive, false);
+
+    juce::Logger::writeToLog("[Scanner] " + format.getName()
+        + ": " + juce::String(candidates.size()) + " candidate files");
+
+    for (const auto& path : candidates)
+    {
+        if (opts.skipAlreadyScanned
+            && scannedPaths_.count(path.toStdString()) > 0)
+            continue;
+
+        scannedPaths_.insert(path.toStdString());
+        ++lastFileCount_;
+
+        if (progressCb)
+            progressCb(path);
+
+        const int found = extractFromFile(format, path, pluginFoundCb, out);
+
+        if (found == 0)
+            ++lastErrorCount_;
+
+        if (opts.maxResults > 0 && out.size() >= opts.maxResults)
+            break;
+    }
+}
+
+//==============================================================================
+int Scanner::extractFromFile(juce::AudioPluginFormat& format,
+    const juce::String& filePath,
+    std::function<void(const PluginInfo&)>& pluginFoundCb,
+    std::vector<PluginInfo>& out)
+{
+    juce::OwnedArray<juce::PluginDescription> types;
+
+    const bool ok = tryFindAllTypes(format, filePath, types);
+
+    if (!ok)
+    {
+        juce::Logger::writeToLog("[Scanner] CRASH loading: " + filePath
+            + " (format: " + format.getName() + ") skipping.");
+        return 0;
+    }
+
+    if (types.isEmpty())
+    {
+        juce::Logger::writeToLog("[Scanner] No plugins in: " + filePath);
+        return 0;
+    }
+
+    int found = 0;
+
+    for (auto* desc : types)
+    {
+        if (desc == nullptr)
+            continue;
+
+        if (desc->name.trim().isEmpty())
+        {
+            juce::Logger::writeToLog("[Scanner] Empty name in: " + filePath + " skipping.");
+            continue;
+        }
+
+        PluginInfo info = PluginExtractor::fromDescription(*desc);
+
+        if (info.path.empty())
+            info.path = filePath.toStdString();
+
+        out.push_back(info);
+
+        if (pluginFoundCb)
+            pluginFoundCb(out.back());
+
+        ++found;
+    }
+
+    if (found > 1)
+        juce::Logger::writeToLog("[Scanner] Expanded " + filePath
+            + " into " + juce::String(found) + " plugins.");
+
+    return found;
+}
+
+//==============================================================================
+void Scanner::handleAaxFallback(const juce::File& file,
+    std::function<void(const PluginInfo&)>& pluginFoundCb,
+    std::vector<PluginInfo>& out)
+{
+    PluginInfo info;
+    info.format = "AAX";
+    info.path = file.getFullPathName().toStdString();
+    info.name = file.getFileNameWithoutExtension().toStdString();
+    info.vendor = "(AAX SDK required for full metadata)";
+
+    out.push_back(info);
+
+    if (pluginFoundCb)
+        pluginFoundCb(out.back());
+
+    juce::Logger::writeToLog("[Scanner] AAX fallback: " + file.getFullPathName());
+}
+
+//==============================================================================
+void Scanner::deduplicate(std::vector<PluginInfo>& plugins)
+{
+    std::vector<PluginInfo> unique;
+    unique.reserve(plugins.size());
+
+    for (auto& p : plugins)
+    {
+        const bool alreadyPresent = std::any_of(unique.begin(), unique.end(),
+            [&](const PluginInfo& u) { return u == p; });
+
+        if (!alreadyPresent)
+            unique.push_back(std::move(p));
+    }
+
+    const int removed = static_cast<int>(plugins.size()) - static_cast<int>(unique.size());
+
+    if (removed > 0)
+        juce::Logger::writeToLog("[Scanner] Removed " + juce::String(removed) + " duplicates.");
+
+    plugins = std::move(unique);
+}
+
+//==============================================================================
+void Scanner::sortPlugins(std::vector<PluginInfo>& plugins)
+{
+    std::sort(plugins.begin(), plugins.end(),
+        [](const PluginInfo& a, const PluginInfo& b)
+        {
+            if (a.vendor != b.vendor) return a.vendor < b.vendor;
+            if (a.name != b.name)   return a.name < b.name;
+            return a.format < b.format;
+        });
+}

@@ -1,0 +1,41 @@
+# Visual Studio
+.vs/
+*.VC.db
+*.VC.VC.opendb
+
+# Build folders
+build/
+out/
+x64/
+x86/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+
+# Binaries / object files
+*.obj
+*.o
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.iobj
+*.ipdb
+
+# Logs
+*.log
+
+# IDE/editor noise
+*.user
+*.suo
+
+# JUCE / plugin builds (if applicable)
+Builds/
+JuceLibraryCode/
