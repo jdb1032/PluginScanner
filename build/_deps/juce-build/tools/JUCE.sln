@@ -1,0 +1,74 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "CMakePredefinedTargets", "CMakePredefinedTargets", "{8CECD0A4-00A6-384E-9DD3-2B588674AF4C}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ALL_BUILD", "ALL_BUILD.vcxproj", "{32433002-BB01-3E2E-8BBD-30FE3339873D}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B} = {F1D800DF-7BF5-30A3-87C3-BD861E3B044B}
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827} = {A0CFD28D-2DF5-3254-ABA7-A02635CAC827}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "INSTALL", "INSTALL.vcxproj", "{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B}"
+	ProjectSection(ProjectDependencies) = postProject
+		{32433002-BB01-3E2E-8BBD-30FE3339873D} = {32433002-BB01-3E2E-8BBD-30FE3339873D}
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B} = {F1D800DF-7BF5-30A3-87C3-BD861E3B044B}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "ZERO_CHECK", "ZERO_CHECK.vcxproj", "{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}"
+	ProjectSection(ProjectDependencies) = postProject
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "juceaide", "extras\Build\juceaide\juceaide.vcxproj", "{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}"
+	ProjectSection(ProjectDependencies) = postProject
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B} = {F1D800DF-7BF5-30A3-87C3-BD861E3B044B}
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+		MinSizeRel|x64 = MinSizeRel|x64
+		RelWithDebInfo|x64 = RelWithDebInfo|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.Debug|x64.ActiveCfg = Debug|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.Debug|x64.Build.0 = Debug|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.Release|x64.ActiveCfg = Release|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.Release|x64.Build.0 = Release|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.MinSizeRel|x64.ActiveCfg = MinSizeRel|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.MinSizeRel|x64.Build.0 = MinSizeRel|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{32433002-BB01-3E2E-8BBD-30FE3339873D}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
+		{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B}.Debug|x64.ActiveCfg = Debug|x64
+		{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B}.Release|x64.ActiveCfg = Release|x64
+		{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B}.MinSizeRel|x64.ActiveCfg = MinSizeRel|x64
+		{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.Debug|x64.ActiveCfg = Debug|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.Debug|x64.Build.0 = Debug|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.Release|x64.ActiveCfg = Release|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.Release|x64.Build.0 = Release|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.MinSizeRel|x64.ActiveCfg = MinSizeRel|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.MinSizeRel|x64.Build.0 = MinSizeRel|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.Debug|x64.ActiveCfg = Debug|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.Debug|x64.Build.0 = Debug|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.Release|x64.ActiveCfg = Release|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.Release|x64.Build.0 = Release|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.MinSizeRel|x64.ActiveCfg = MinSizeRel|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.MinSizeRel|x64.Build.0 = MinSizeRel|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.RelWithDebInfo|x64.ActiveCfg = RelWithDebInfo|x64
+		{A0CFD28D-2DF5-3254-ABA7-A02635CAC827}.RelWithDebInfo|x64.Build.0 = RelWithDebInfo|x64
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{32433002-BB01-3E2E-8BBD-30FE3339873D} = {8CECD0A4-00A6-384E-9DD3-2B588674AF4C}
+		{3ACC9A08-5742-3D8D-A61E-930F0B3AC87B} = {8CECD0A4-00A6-384E-9DD3-2B588674AF4C}
+		{F1D800DF-7BF5-30A3-87C3-BD861E3B044B} = {8CECD0A4-00A6-384E-9DD3-2B588674AF4C}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {C077EC95-AA1F-3E63-BFEC-737826B04359}
+	EndGlobalSection
+	GlobalSection(ExtensibilityAddIns) = postSolution
+	EndGlobalSection
+EndGlobal

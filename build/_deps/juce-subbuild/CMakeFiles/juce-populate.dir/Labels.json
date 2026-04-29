@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/juce-populate"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/4e65d3c18fcef990595c87ba1d934cc1/juce-populate.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/f24b04f12c68f1761b59562b17c47d8f/juce-populate-complete.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-build.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-configure.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-download.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-install.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-mkdir.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-patch.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-test.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build/_deps/juce-subbuild/CMakeFiles/33f02d03e5011a8e2a629e83953a86de/juce-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"juce-populate"
+		],
+		"name" : "juce-populate"
+	}
+}

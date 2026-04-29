@@ -13,50 +13,41 @@
     <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\JsonWriter.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_core\juce_core.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_core\juce_core.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_core\juce_core_CompilationTime.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_events\juce_events.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_events\juce_events.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_data_structures\juce_data_structures.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_data_structures\juce_data_structures.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_audio_basics\juce_audio_basics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_audio_basics\juce_audio_basics.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_audio_processors\juce_audio_processors.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_audio_processors\juce_audio_processors.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_audio_processors\juce_audio_processors_ara.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_gui_extra\juce_gui_extra.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_audio_processors\juce_audio_processors_lv2_libs.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_gui_basics\juce_gui_basics.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_gui_extra\juce_gui_extra.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_graphics\juce_graphics.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_gui_basics\juce_gui_basics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_graphics\juce_graphics_Harfbuzz.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_graphics\juce_graphics_Sheenbidi.c">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_audio_processors_headless\juce_audio_processors_headless.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_audio_processors_headless\juce_audio_processors_headless_ara.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="D:\Program Files\Plugin Dev\JUCE\modules\juce_audio_processors_headless\juce_audio_processors_headless_lv2_libs.cpp">
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\build\_deps\juce-src\modules\juce_graphics\juce_graphics.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\build\PluginScanner_artefacts\JuceLibraryCode\JuceHeader.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\src\Scanner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -68,6 +59,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <CustomBuild Include="D:\Program Files\Plugin Dev\PluginScanner\build\CMakeFiles\b2fd3091ea6c346a2c173140f1c05d0b\JuceHeader.h.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
     <CustomBuild Include="D:\Program Files\Plugin Dev\PluginScanner\CMakeLists.txt" />
   </ItemGroup>
   <ItemGroup>
@@ -76,6 +70,9 @@
     </Object>
   </ItemGroup>
   <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{219635CC-5A79-3A7B-9C9B-376C53BBA22E}</UniqueIdentifier>
+    </Filter>
     <Filter Include="Header Files">
       <UniqueIdentifier>{669D83D6-9E83-3F1C-A87E-22846EFB695D}</UniqueIdentifier>
     </Filter>
