@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <regex>
 
 //==============================================================================
 // Helpers
@@ -89,12 +90,17 @@ void PluginDb::load(const juce::File& dbFile)
 {
     entries_.clear();
     index_.clear();
+    vendorRules_.clear();
 
-    // 1. Apply built-in seed first (baseline knowledge)
+    // 1. Apply built-in vendor rules first (prefix / alias coverage that works
+    //    even without vendors-db/ on disk).
+    vendorRules_ = builtinVendorRules();
+
+    // 2. Apply built-in plugin-name seed (baseline knowledge)
     for (auto& e : builtinSeed())
         mergeEntry(std::move(e));
 
-    // 2. Try to import from vendors-db/ folder (waves & vendor list files).
+    // 3. Try to import from vendors-db/ folder (waves & vendor list files).
     //    Look next to the exe and up to 4 parent levels (handles dev builds).
     {
         juce::File dir = juce::File::getSpecialLocation(
@@ -121,7 +127,7 @@ void PluginDb::load(const juce::File& dbFile)
         }
     }
 
-    // 3. Overlay with the saved DB so scan-derived data survives restarts
+    // 4. Overlay with the saved DB so scan-derived data survives restarts
     if (!dbFile.existsAsFile())
     {
         juce::Logger::writeToLog("[PluginDb] No saved DB found — using seed data ("
@@ -185,9 +191,17 @@ void PluginDb::save(const juce::File& dbFile) const
 
 std::optional<PluginDbEntry> PluginDb::lookup(const std::string& name) const
 {
+    // Fast path: exact (normalised) name match
     auto it = index_.find(normalise(name));
     if (it != index_.end())
         return entries_[it->second];
+
+    // Fallback: infer vendor from prefix / pattern rules.
+    // Useful for AAX plugins whose bundle name was never seen in a VST scan.
+    const std::string inferred = resolveVendorByRules(name, "");
+    if (!inferred.empty())
+        return PluginDbEntry{ name, inferred, "" };
+
     return std::nullopt;
 }
 
@@ -195,12 +209,23 @@ bool PluginDb::upsert(const PluginInfo& info)
 {
     if (info.name.empty())
         return false;
-    if (info.vendor.empty() || info.vendor == "(vendor unknown)")
+
+    std::string vendor = info.vendor;
+    if (vendor == "(vendor unknown)")
+        vendor.clear();
+
+    // Normalise vendor via alias rules (e.g. "Brainworx" → "Plugin Alliance").
+    // Also infer vendor from prefix/pattern when the factory reported nothing.
+    const std::string resolved = resolveVendorByRules(info.name, vendor);
+    if (!resolved.empty())
+        vendor = resolved;
+
+    if (vendor.empty())
         return false;
 
     PluginDbEntry e;
     e.name     = info.name;
-    e.vendor   = info.vendor;
+    e.vendor   = vendor;
     e.category = info.category;
     return mergeEntry(std::move(e));
 }
@@ -237,35 +262,199 @@ std::vector<PluginDbEntry> PluginDb::parseFromScanResult(const juce::File& f)
 
 std::vector<PluginDbEntry> PluginDb::parseFromVendorList(const juce::File& f)
 {
-    // Format: [{vendor, plugins: [name, ...]}, ...]
-    // No category info — leave empty so scan results can fill it in later.
+    // Format: [{vendor, plugins:[...], prefixes:[...], patterns:[...], aliases:[...]}, ...]
+    // prefixes / patterns / aliases are optional — missing or empty arrays are fine.
     std::vector<PluginDbEntry> out;
     auto parsed = juce::JSON::parse(f.loadFileAsString());
     auto* arr   = parsed.getArray();
     if (!arr) return out;
 
+    // Helper: read an optional string-array property into a std::vector<std::string>
+    auto readStringArray = [](const juce::DynamicObject* obj,
+                              const char* key,
+                              std::vector<std::string>& dest)
+    {
+        if (!obj->hasProperty(key)) return;
+        if (auto* a = obj->getProperty(key).getArray())
+            for (auto& item : *a)
+            {
+                auto s = item.toString().toStdString();
+                if (!s.empty()) dest.push_back(std::move(s));
+            }
+    };
+
+    // Helper: append src into dst, skipping strings already present
+    auto appendUnique = [](std::vector<std::string>& dst,
+                           const std::vector<std::string>& src)
+    {
+        for (const auto& s : src)
+            if (std::find(dst.begin(), dst.end(), s) == dst.end())
+                dst.push_back(s);
+    };
+
     for (auto& v : *arr)
     {
-        if (auto* obj = v.getDynamicObject())
-        {
-            std::string vendor = obj->getProperty("vendor").toString().toStdString();
-            if (vendor.empty()) continue;
+        auto* obj = v.getDynamicObject();
+        if (!obj) continue;
 
-            auto* plugins = obj->getProperty("plugins").getArray();
-            if (!plugins) continue;
+        const std::string vendor = obj->getProperty("vendor").toString().toStdString();
+        if (vendor.empty()) continue;
 
+        // ── Plugin-name entries (existing behaviour, unchanged) ──────────────
+        if (auto* plugins = obj->getProperty("plugins").getArray())
             for (auto& pv : *plugins)
             {
-                std::string pname = pv.toString().toStdString();
+                auto pname = pv.toString().toStdString();
                 if (!pname.empty())
                     out.push_back({ pname, vendor, "" });
             }
+
+        // ── Optional matching rules ─────────────────────────────────────────
+        VendorRule rule;
+        rule.vendor = vendor;
+        readStringArray(obj, "prefixes", rule.prefixes);
+        readStringArray(obj, "patterns", rule.patterns);
+        readStringArray(obj, "aliases",  rule.aliases);
+
+        const bool hasRules = !rule.prefixes.empty()
+                           || !rule.patterns.empty()
+                           || !rule.aliases.empty();
+
+        if (hasRules)
+        {
+            // Merge into an existing rule for this vendor (e.g. from builtins)
+            // so neither source overwrites the other.
+            bool merged = false;
+            for (auto& existing : vendorRules_)
+            {
+                if (existing.vendor == vendor)
+                {
+                    appendUnique(existing.prefixes, rule.prefixes);
+                    appendUnique(existing.patterns, rule.patterns);
+                    appendUnique(existing.aliases,  rule.aliases);
+                    merged = true;
+                    break;
+                }
+            }
+            if (!merged)
+                vendorRules_.push_back(std::move(rule));
         }
     }
 
     juce::Logger::writeToLog("[PluginDb] Parsed " + juce::String((int)out.size())
-                             + " entries from: " + f.getFileName());
+                             + " plugin entries from: " + f.getFileName());
     return out;
+}
+
+//==============================================================================
+// resolveVendorByRules
+//==============================================================================
+std::string PluginDb::resolveVendorByRules(const std::string& pluginName,
+                                            const std::string& currentVendor) const
+{
+    // ── Case A: vendor string supplied — check aliases only ───────────────────
+    // Normalises variant names ("Brainworx", "brainworx GmbH") to the canonical
+    // vendor string stored in the rule ("Plugin Alliance").
+    if (!currentVendor.empty())
+    {
+        std::string lv = currentVendor;
+        std::transform(lv.begin(), lv.end(), lv.begin(),
+                       [](unsigned char c){ return std::tolower(c); });
+
+        for (const auto& rule : vendorRules_)
+            for (const auto& alias : rule.aliases)
+            {
+                std::string la = alias;
+                std::transform(la.begin(), la.end(), la.begin(),
+                               [](unsigned char c){ return std::tolower(c); });
+                if (lv == la)
+                    return rule.vendor;   // canonical name found
+            }
+
+        return {};   // known vendor, no alias match — leave unchanged
+    }
+
+    // ── Case B: no vendor context — infer from plugin name ────────────────────
+    // Checked in priority order: prefix first (fast), then regex pattern (slower).
+    std::string lowerName = pluginName;
+    std::transform(lowerName.begin(), lowerName.end(), lowerName.begin(),
+                   [](unsigned char c){ return std::tolower(c); });
+
+    for (const auto& rule : vendorRules_)
+    {
+        // Prefix match (case-insensitive)
+        for (const auto& prefix : rule.prefixes)
+        {
+            std::string lp = prefix;
+            std::transform(lp.begin(), lp.end(), lp.begin(),
+                           [](unsigned char c){ return std::tolower(c); });
+
+            if (!lp.empty()
+                && lowerName.size() >= lp.size()
+                && lowerName.compare(0, lp.size(), lp) == 0)
+            {
+                return rule.vendor;
+            }
+        }
+
+        // Pattern match (case-insensitive ECMAScript regex on original name)
+        for (const auto& pattern : rule.patterns)
+        {
+            try
+            {
+                const std::regex re(pattern, std::regex_constants::icase);
+                if (std::regex_search(pluginName, re))
+                    return rule.vendor;
+            }
+            catch (const std::regex_error&)
+            {
+                // Silently skip malformed patterns — bad JSON shouldn't crash the app
+            }
+        }
+    }
+
+    return {};
+}
+
+//==============================================================================
+// Built-in vendor rules
+// Hard-coded prefix / alias coverage so the rules work even in deployed builds
+// where vendors-db/ is absent.  The JSON files supplement (and deduplicate) these.
+//==============================================================================
+std::vector<PluginDb::VendorRule> PluginDb::builtinVendorRules()
+{
+    return {
+        {
+            "Plugin Alliance",
+            { "bx_" },                    // bx_console, bx_digital, bx_saturator, …
+            {},
+            { "Brainworx", "brainworx GmbH", "Plugin Alliance GmbH" }
+        },
+        {
+            "iZotope",
+            {},
+            { "^IZ[A-Za-z]" },            // IZNectar, IZInsight2, IZOzone, …
+            { "iZotope, Inc.", "iZotope Inc", "iZotope Inc." }
+        },
+        {
+            "Waves",
+            {},
+            {},
+            { "Waves Audio", "Waves Audio Ltd", "Waves Audio Ltd." }
+        },
+        {
+            "Antares",
+            {},
+            {},
+            { "Antares Audio Technologies", "Antares Tech" }
+        },
+        {
+            "Universal Audio",
+            {},
+            {},
+            { "UAD", "Universal Audio Inc", "Universal Audio Inc." }
+        },
+    };
 }
 
 //==============================================================================

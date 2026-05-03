@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="D:\Program Files\Plugin Dev\PluginScanner\build-vendor-feat\CMakeFiles\fc9dcb14e36fc036e200268f2dd2f70b\generate.stamp.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{1C797DDB-8F58-35A2-B330-AA570760F233}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>

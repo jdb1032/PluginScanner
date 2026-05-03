@@ -1,0 +1,46 @@
+{
+	"sources" : 
+	[
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/juce-populate"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/fd3a335f834a00129889ed1dec8acecf/juce-populate.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/40ca7d82b49655ea9731847607d4989d/juce-populate-complete.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-build.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-configure.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-download.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-install.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-mkdir.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-patch.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-test.rule"
+		},
+		{
+			"file" : "D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-subbuild/CMakeFiles/4328eebae30fd0255ef10a994cc2e959/juce-populate-update.rule"
+		}
+	],
+	"target" : 
+	{
+		"labels" : 
+		[
+			"juce-populate"
+		],
+		"name" : "juce-populate"
+	}
+}

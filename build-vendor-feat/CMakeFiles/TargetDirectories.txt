@@ -1,0 +1,10 @@
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/CMakeFiles/PluginScanner.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/CMakeFiles/PluginScanner_rc_lib.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/CMakeFiles/INSTALL.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/CMakeFiles/ALL_BUILD.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/CMakeFiles/ZERO_CHECK.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-build/CMakeFiles/INSTALL.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-build/CMakeFiles/ALL_BUILD.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-build/modules/CMakeFiles/INSTALL.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-build/extras/Build/CMakeFiles/INSTALL.dir
+D:/Program Files/Plugin Dev/PluginScanner/build-vendor-feat/_deps/juce-build/extras/Build/juceaide/CMakeFiles/INSTALL.dir
