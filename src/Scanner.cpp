@@ -68,9 +68,25 @@ static bool tryFindAllTypes(juce::AudioPluginFormat& format,
 Scanner::Scanner()
 {
     registerFormats();
-    pluginDb_.load(AppState::getPluginDbFile());
-    juce::Logger::writeToLog("[Scanner] PluginDb loaded: "
-        + juce::String(pluginDb_.entryCount()) + " entries");
+
+    const juce::File dbFile = AppState::getPluginDbFile();
+    const bool firstRun = !dbFile.existsAsFile();
+
+    pluginDb_.load(dbFile);
+
+    if (firstRun)
+    {
+        // No saved DB yet — persist the seed data immediately so the user can
+        // inspect or edit plugin_db.json even before running a scan.
+        pluginDb_.save(dbFile);
+        juce::Logger::writeToLog("[Scanner] PluginDb seeded and saved: "
+            + juce::String(pluginDb_.entryCount()) + " entries");
+    }
+    else
+    {
+        juce::Logger::writeToLog("[Scanner] PluginDb loaded: "
+            + juce::String(pluginDb_.entryCount()) + " entries");
+    }
 }
 
 //==============================================================================

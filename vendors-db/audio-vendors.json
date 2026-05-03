@@ -20,6 +20,15 @@
     ]
   },
   {
+    "vendor": "Antelope Audio",
+    "plugins": [
+      "AA_EdgeEmulations",
+      "AA_VergeEmulations",
+      "AntelopeAfx",
+      "AntelopeAfx_MONO"
+    ]
+  },
+  {
     "vendor": "Waves Audio",
     "plugins": [
       "Q10 Equalizer",
