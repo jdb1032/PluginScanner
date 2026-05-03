@@ -69,6 +69,7 @@ target_sources(PluginScanner PRIVATE
     src/GroupedPluginModel.cpp
     src/GroupedPluginModel.h
     src/FailedPluginLogger.h
+    src/AaxMetadataReader.cpp
     src/AaxMetadataReader.h
 
     # ── Persistence & logging ────────────────────────────────────────────────
