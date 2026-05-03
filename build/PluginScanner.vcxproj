@@ -413,6 +413,7 @@ if %errorlevel% neq 0 goto :VCEnd</Command>
     <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\GroupedPluginModel.cpp" />
     <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\src\GroupedPluginModel.h" />
     <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\src\FailedPluginLogger.h" />
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\AaxMetadataReader.cpp" />
     <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\src\AaxMetadataReader.h" />
     <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\AppState.cpp" />
     <ClInclude Include="D:\Program Files\Plugin Dev\PluginScanner\src\AppState.h" />

@@ -10,6 +10,9 @@
     <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\GroupedPluginModel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\AaxMetadataReader.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="D:\Program Files\Plugin Dev\PluginScanner\src\AppState.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
