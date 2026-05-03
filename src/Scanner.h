@@ -1,6 +1,7 @@
 #pragma once
 
 #include "PluginExtractor.h"
+#include "PluginDb.h"
 
 #include <JuceHeader.h>
 #include <string>
@@ -27,6 +28,14 @@ struct ScanOptions
 
     /** If non-zero, stop after collecting this many plugins (0 = unlimited). */
     size_t maxResults = 0;
+
+    /**
+     * File-level skip set for "Scan New Only" mode.
+     * Any candidate file whose path appears here will be skipped entirely
+     * BEFORE findAllTypesForFile() is called — so the DLL/bundle is never
+     * loaded.  This is what makes Scan New Only actually fast.
+     */
+    std::set<std::string> skipFilePaths;
 };
 
 //==============================================================================
@@ -133,6 +142,9 @@ private:
 
     //--------------------------------------------------------------------------
     juce::AudioPluginFormatManager formatManager_;
+
+    // Plugin knowledge base — seeded on construction, updated after each scan.
+    PluginDb pluginDb_;
 
     // Paths already scanned in this Scanner instance's lifetime.
     std::set<std::string> scannedPaths_;

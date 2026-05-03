@@ -1,17 +1,12 @@
 cmake_minimum_required(VERSION 3.22)
-
-project(PluginScanner VERSION 1.0.0 LANGUAGES CXX)
+project(PluginScanner VERSION 2.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 # ─────────────────────────────────────────────────────────────────────────────
-# JUCE acquisition
-#
-# Priority order:
-#   1. -DJUCE_PATH=<path>   → use a local JUCE checkout
-#   2. FetchContent          → clone from GitHub (requires internet on first run)
+# JUCE
 # ─────────────────────────────────────────────────────────────────────────────
 if(DEFINED JUCE_PATH)
     message(STATUS "[PluginScanner] Using local JUCE at: ${JUCE_PATH}")
@@ -22,7 +17,7 @@ else()
     FetchContent_Declare(
         JUCE
         GIT_REPOSITORY https://github.com/juce-framework/JUCE.git
-        GIT_TAG        7.0.12          # pin to a stable release
+        GIT_TAG        7.0.12
         GIT_SHALLOW    TRUE
     )
     FetchContent_MakeAvailable(JUCE)
@@ -30,13 +25,9 @@ endif()
 
 # ─────────────────────────────────────────────────────────────────────────────
 # VST2 SDK (optional)
-#
-# VST2 support requires the Steinberg VST2 SDK (vstsdk2.4).
-# Point -DVST2_SDK_PATH=<path> to the folder containing "pluginterfaces/vst2.x/aeffect.h".
-# Without it, VST2 scanning is disabled automatically.
 # ─────────────────────────────────────────────────────────────────────────────
 if(DEFINED VST2_SDK_PATH)
-    message(STATUS "[PluginScanner] VST2 SDK found at: ${VST2_SDK_PATH}")
+    message(STATUS "[PluginScanner] VST2 SDK at: ${VST2_SDK_PATH}")
     set(ENABLE_VST2 1)
     juce_set_vst2_sdk_path("${VST2_SDK_PATH}")
 else()
@@ -45,24 +36,56 @@ else()
 endif()
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Console application target
+# AAX metadata scanning
+#
+# JUCE has no AAXPluginFormat host class — the AAX SDK is for plugin developers,
+# not hosts, and loading AAX DLLs outside Pro Tools is undefined behaviour.
+#
+# We detect .aaxplugin bundles via directory search and read their metadata
+# through Windows VERSIONINFO (GetFileVersionInfo / VerQueryValue) in
+# AaxMetadataReader.h.  No SDK required.
 # ─────────────────────────────────────────────────────────────────────────────
-juce_add_console_app(PluginScanner
-    PRODUCT_NAME    "PluginScanner"
+message(STATUS "[PluginScanner] AAX: bundle detection + VERSIONINFO metadata (no SDK required)")
+
+# ─────────────────────────────────────────────────────────────────────────────
+# GUI application target
+# ─────────────────────────────────────────────────────────────────────────────
+juce_add_gui_app(PluginScanner
+    PRODUCT_NAME    "Plugin Scanner"
     COMPANY_NAME    "1032Studios"
-    VERSION         "1.0.0"
+    VERSION         "2.0.0"
 )
 
-juce_generate_juce_header(PluginScanner) 
+juce_generate_juce_header(PluginScanner)
 
 target_sources(PluginScanner PRIVATE
-    src/main.cpp
+    # ── Entry point & window ─────────────────────────────────────────────────
+    src/Main.cpp
+    src/MainWindow.h
+    src/MainComponent.cpp
+    src/MainComponent.h
+
+    # ── UI / data model ──────────────────────────────────────────────────────
+    src/GroupedPluginModel.cpp
+    src/GroupedPluginModel.h
+    src/FailedPluginLogger.h
+    src/AaxMetadataReader.h
+
+    # ── Persistence & logging ────────────────────────────────────────────────
+    src/AppState.cpp
+    src/AppState.h
+    src/CrashLogger.cpp
+    src/CrashLogger.h
+
+    # ── Backend (unchanged) ──────────────────────────────────────────────────
     src/Scanner.cpp
     src/Scanner.h
     src/PluginExtractor.cpp
     src/PluginExtractor.h
     src/JsonWriter.cpp
     src/JsonWriter.h
+    src/PluginDb.cpp
+    src/PluginDb.h
 )
 
 target_include_directories(PluginScanner PRIVATE src)
@@ -71,23 +94,18 @@ target_include_directories(PluginScanner PRIVATE src)
 # Compile definitions
 # ─────────────────────────────────────────────────────────────────────────────
 target_compile_definitions(PluginScanner PRIVATE
-    # Plugin host support
-    JUCE_PLUGINHOST_VST=${ENABLE_VST2}      # VST2 — requires VST2 SDK
-    JUCE_PLUGINHOST_VST3=1                  # VST3 — SDK bundled with JUCE
-    JUCE_PLUGINHOST_AAX=0                   # AAX  — requires Avid AAX SDK
+    JUCE_PLUGINHOST_VST=${ENABLE_VST2}
+    JUCE_PLUGINHOST_VST3=1
+    JUCE_PLUGINHOST_AAX=0        # JUCE has no AAX host format class
 
-    # Disable unneeded subsystems to keep the binary lean
     JUCE_USE_CURL=0
     JUCE_WEB_BROWSER=0
     JUCE_USE_OGGVORBIS=0
     JUCE_USE_MP3AUDIOFORMAT=0
     JUCE_USE_FLAC=0
     JUCE_USE_WINDOWS_MEDIA_FORMAT=0
-
-    # Suppress assertions firing inside misbehaving plugins
     JUCE_LOG_ASSERTIONS=0
 
-    # Feature flag for our own code
     SCANNER_VST2_ENABLED=${ENABLE_VST2}
 
     $<$<CONFIG:Debug>:JUCE_DEBUG=1>
@@ -95,49 +113,40 @@ target_compile_definitions(PluginScanner PRIVATE
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Link JUCE modules
+# JUCE modules
 # ─────────────────────────────────────────────────────────────────────────────
 target_link_libraries(PluginScanner PRIVATE
     juce::juce_core
     juce::juce_events
     juce::juce_data_structures
     juce::juce_audio_basics
-    juce::juce_audio_processors   # AudioPluginFormatManager, KnownPluginList, etc.
+    juce::juce_audio_processors
+    juce::juce_graphics
+    juce::juce_gui_basics
+    juce::juce_gui_extra
 
-    # Recommended JUCE default flags
     juce::juce_recommended_config_flags
     juce::juce_recommended_lto_flags
     juce::juce_recommended_warning_flags
 )
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Windows-specific: link against required system libraries
+# Windows system libraries
 # ─────────────────────────────────────────────────────────────────────────────
 if(WIN32)
     target_link_libraries(PluginScanner PRIVATE
         ole32 oleaut32 uuid winmm
-    )
+        version)   # GetFileVersionInfo / VerQueryValue for AAX metadata
 endif()
 
 # ─────────────────────────────────────────────────────────────────────────────
-# MSVC-specific settings for VS 2022
+# MSVC settings
 # ─────────────────────────────────────────────────────────────────────────────
 if(MSVC)
     target_compile_options(PluginScanner PRIVATE
-        /W4         # High warning level
-        /WX-        # Warnings are NOT errors (plugins may trigger benign warnings)
-        /MP         # Multi-processor compilation
-        /utf-8      # Source/execution charset = UTF-8
-        /bigobj     # Larger object files (JUCE is large)
-        /EHa        # Enable SEH exceptions — critical for catching plugin crashes
+        /W4 /WX- /MP /utf-8 /bigobj /EHa
+        /wd4100 /wd4127 /wd4244 /wd4267
     )
-    # Suppress common noisy warnings from JUCE internals
-    target_compile_options(PluginScanner PRIVATE
-        /wd4100     # unreferenced formal parameter
-        /wd4127     # conditional expression is constant
-        /wd4244     # conversion, possible loss of data
-        /wd4267     # conversion from size_t
-    )
-    # Use the statically-linked CRT so the .exe is self-contained
-    set_property(TARGET PluginScanner PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    set_property(TARGET PluginScanner PROPERTY
+        MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 endif()

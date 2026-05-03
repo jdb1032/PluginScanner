@@ -1,0 +1,189 @@
+[
+  {
+    "vendor": "FabFilter",
+    "plugins": [
+      "Pro-Q 3",
+      "Pro-C 2",
+      "Pro-L 2",
+      "Pro-MB",
+      "Pro-DS",
+      "Pro-G",
+      "Pro-R",
+      "Saturn 2",
+      "Timeless 3",
+      "Volcano 3",
+      "Twin 3",
+      "One",
+      "Simplon",
+      "Micro",
+      "Total Bundle"
+    ]
+  },
+  {
+    "vendor": "Waves Audio",
+    "plugins": [
+      "Q10 Equalizer",
+      "L1 Ultramaximizer",
+      "L2 Ultramaximizer",
+      "L3 Multimaximizer",
+      "C1 Compressor",
+      "C4 Multiband Compressor",
+      "C6 Multiband Compressor",
+      "CLA-2A",
+      "CLA-76",
+      "CLA Vocals",
+      "SSL G-Master Bus Compressor",
+      "SSL EV2 Channel",
+      "H-Delay",
+      "H-Reverb",
+      "H-EQ",
+      "F6 Dynamic EQ",
+      "Renaissance Compressor",
+      "Renaissance EQ",
+      "Renaissance Vox",
+      "Vocal Rider",
+      "Waves Tune Real-Time",
+      "OVox",
+      "Abbey Road Saturator",
+      "Abbey Road Chambers",
+      "Kramer Master Tape",
+      "J37 Tape",
+      "MaxxBass",
+      "Vitamin Sonic Enhancer",
+      "NS1 Noise Suppressor",
+      "Nx Virtual Mix Room"
+    ]
+  },
+  {
+    "vendor": "iZotope",
+    "plugins": [
+      "Ozone",
+      "Neutron",
+      "RX",
+      "Nectar",
+      "VocalSynth",
+      "Insight",
+      "Tonal Balance Control",
+      "Stutter Edit",
+      "Trash",
+      "DDLY"
+    ]
+  },
+  {
+    "vendor": "Soundtoys",
+    "plugins": [
+      "Decapitator",
+      "EchoBoy",
+      "Little AlterBoy",
+      "Crystallizer",
+      "FilterFreak",
+      "PhaseMistress",
+      "Tremolator",
+      "Radiator",
+      "Devil-Loc",
+      "PrimalTap",
+      "SuperPlate"
+    ]
+  },
+  {
+    "vendor": "Valhalla DSP",
+    "plugins": [
+      "Valhalla VintageVerb",
+      "Valhalla Room",
+      "Valhalla Plate",
+      "Valhalla Delay",
+      "Valhalla Supermassive",
+      "Valhalla Shimmer",
+      "Valhalla SpaceModulator",
+      "Valhalla ÜberMod",
+      "Valhalla FreqEcho"
+    ]
+  },
+  {
+    "vendor": "Xfer Records",
+    "plugins": [
+      "Serum",
+      "LFO Tool",
+      "Cthulhu",
+      "OTT",
+      "Dimension Expander"
+    ]
+  },
+  {
+    "vendor": "Slate Digital",
+    "plugins": [
+      "Virtual Mix Rack",
+      "FG-X Mastering Processor",
+      "Fresh Air",
+      "Virtual Tape Machines",
+      "Virtual Buss Compressors",
+      "MetaTune",
+      "Verbsuite Classics"
+    ]
+  },
+  {
+    "vendor": "Softube",
+    "plugins": [
+      "Tape",
+      "Saturation Knob",
+      "Weiss Compressor",
+      "Weiss EQ1",
+      "Weiss DS1-MK3",
+      "Console 1 Channel",
+      "Summit Audio TLA-100A",
+      "FET Compressor Mk II"
+    ]
+  },
+  {
+    "vendor": "MeldaProduction",
+    "plugins": [
+      "MEqualizer",
+      "MCompressor",
+      "MLimiter",
+      "MStereoSpread",
+      "MReverb",
+      "MAutoPitch",
+      "MDrummer",
+      "MRhythmizer",
+      "MSpectralDynamics"
+    ]
+  },
+  {
+    "vendor": "Eventide",
+    "plugins": [
+      "Blackhole",
+      "H3000 Factory",
+      "UltraReverb",
+      "Physion",
+      "SplitEQ",
+      "Elevate",
+      "Quadravox",
+      "Omnipressor"
+    ]
+  },
+  {
+    "vendor": "IK Multimedia",
+    "plugins": [
+      "T-RackS",
+      "AmpliTube",
+      "MixBox",
+      "SampleTank",
+      "Syntronik",
+      "Lurssen Mastering Console"
+    ]
+  },
+  {
+    "vendor": "Arturia",
+    "plugins": [
+      "Pigments",
+      "Analog Lab",
+      "Mini V",
+      "CS-80 V",
+      "DX7 V",
+      "Jup-8 V",
+      "Stage-73 V",
+      "Rev Plate-140",
+      "Tape MELLO-FI"
+    ]
+  }
+]
